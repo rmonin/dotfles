@@ -1,10 +1,1 @@
 .DS_Store
-.env
-.envrc
-
-# Git
-git/.config/git/config.d/
-!git/**/*.template
-
-# Gnupg
-gnupg/.local/
