@@ -1,24 +1,12 @@
-#!/usr/bin/env zsh
-# ----------------------------------------------------------------------
-# Zsh Profile Configuration:
-# ----------------------------------------------------------------------
-# Executed once for each login shell before the shell session starts.
-# It's used for setting up environment variables and running commands
-# that should be executed at login.
-# ----------------------------------------------------------------------
+# ~/.config/zsh/.zprofile: read by login shells, after /etc/zprofile.
+# PATH goes here: /etc/zprofile runs path_helper, which reorders PATH.
 
-# The following have to go in .zprofile, because they are used by 
-# macOS's /etc/zshrc file, which is sourced _before_ your`.zshrc` 
-# file.
-export SHELL_SESSION_DIR=$XDG_STATE_HOME/zsh/sessions
-export SHELL_SESSION_FILE=$SHELL_SESSION_DIR/$TERM_SESSION_ID
+# Homebrew (Apple silicon)
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 
-profile_dir="${ZDOTDIR}/profile.d"
-if [[ -d "$profile_dir" && -n "$(ls -A $profile_dir)" ]]; then
-    for file in $profile_dir/*; do
-        source "$file"
-    done
-fi
+# Personal scripts (bin package) first. -U removes duplicates.
+typeset -U path
+path=("$HOME/.local/bin" $path)
 
-# Added by OrbStack: command-line tools and integration
-source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+# OrbStack: command-line tools and integration.
+[[ -r "$HOME/.orbstack/shell/init.zsh" ]] && source "$HOME/.orbstack/shell/init.zsh"

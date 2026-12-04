@@ -1,3 +1,5 @@
+set nocompatible  " Disable compatibility with vi which can cause unexpected issues.
+
 " XDG Compatibility
 set runtimepath^=$XDG_CONFIG_HOME/vim
 set runtimepath+=$XDG_DATA_HOME/vim
@@ -10,9 +12,11 @@ set directory=$XDG_STATE_HOME/vim/swap
 set undodir=$XDG_STATE_HOME/vim/undo
 set viewdir=$XDG_STATE_HOME/vim/view
 set viminfofile=$XDG_STATE_HOME/vim/viminfo
+for s:dir in [&backupdir, &directory, &undodir, &viewdir, $XDG_DATA_HOME."/vim/spell"]
+  if !isdirectory(s:dir) | call mkdir(s:dir, "p", 0700) | endif
+endfor
 
 " General
-set nocompatible  " Disable compatibility with vi which can cause unexpected issues.
 filetype on       " Vim will be able to try to detect the type of file in use.
 set undolevels=1000
 set backspace=indent,eol,start
