@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Start the Proton Pass SSH agent of pass-cli when you log in.
+  The agent gives the SSH keys of the Infra vault.
+  launchd does not expand $HOME. Thus, /bin/sh starts the agent.
+  The PATH contains the Homebrew directories for Apple silicon and for Intel.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.proton.pass-cli.ssh-agent</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"; exec pass-cli ssh-agent start --vault-name Infra --socket-path "$HOME/.ssh/proton-pass-agent.sock" &gt;&gt;"$HOME/Library/Logs/proton-pass-ssh-agent.log" 2&gt;&amp;1</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>60</integer>
+</dict>
+</plist>
