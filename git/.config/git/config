@@ -1,13 +1,17 @@
+# ~/.config/git/config (XDG path; Git also reads ~/.config/git/ignore).
+
+[user]
+    name = Romain Monin
+    email = contact@romain-monin.fr
+
 [alias]
-    cleanup = "!git branch --merged | grep  -v '\\*\\|master\\|develop' | xargs -n 1 git branch -d"
+    cleanup = "!git branch --merged | grep -v '\\*\\|main\\|master\\|develop' | xargs -n 1 git branch -d"
     current-branch = rev-parse --symbolic-full-name --abbrev-ref HEAD
     digg = diff # Always misspel it...
-    # Better log display: https://coderwall.com/p/euwpig/a-better-git-log
+    # Better log display: https://coderwall.com/p/euwpig/a-better-git-log
     lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
     shove = "!f() { H=$(git current-branch) && git push -u origin $H; }; f"
     st = status
-    # Use when you're too exhausted... Send commit with random funny message
-    yolo = "!f() { git commit -m \"Dummy msg | $(curl -s https://whatthecommit.com/index.txt)\"; }; f"
 
 [branch]
     autosetupmerge = always
@@ -40,6 +44,8 @@
 [url "https://bitbucket.org/"]
     insteadOf = bb:
 
-# [user]
+# Client identities: one [includeIf "gitdir/i:~/Devel/<Client>/"] block per
+# client. The file is written outside Git at install time, from Proton Pass.
+# Git ignores a missing file. Keep this include last: it overrides [user].
 [include]
-    path = config.d/user.conf
+    path = clients.inc
