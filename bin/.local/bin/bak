@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Copy files or folders with a timestamp suffix, next to the original.
+# Usage: bak <path>...   Example: bak ~/.zshrc -> ~/.zshrc.bak-20261204-142500
+set -euo pipefail
+
+if (($# == 0)); then
+  echo "Usage: bak <path>..." >&2
+  exit 1
+fi
+
+stamp="$(date +%Y%m%d-%H%M%S)"
+for path in "$@"; do
+  path="${path%/}"
+  cp -a -- "$path" "$path.bak-$stamp"
+  echo "$path.bak-$stamp"
+done
