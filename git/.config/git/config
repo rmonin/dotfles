@@ -11,6 +11,8 @@
     # Better log display: https://coderwall.com/p/euwpig/a-better-git-log
     lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
     st = status --short
+    # Use when you're too exhausted... Send commit with random funny message
+    yolo = "!f() { git commit -m \"yolo: $(curl -s https://whatthecommit.com/index.txt)\"; }; f"
 
 [branch]
     # Track a remote branch only when it has the same name.
@@ -28,9 +30,6 @@
 [push]
     # The first push creates the branch on the remote and sets the upstream.
     autoSetupRemote = true
-
-[rerere]
-    enabled = 1
 
 # Client identities: one [includeIf "gitdir/i:~/Devel/<Client>/"] block per
 # client. The file is written outside Git at install time, from Proton Pass.
