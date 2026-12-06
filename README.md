@@ -107,7 +107,7 @@ This repository is public. It contains no secret and no client name.
 
 Client SSH hosts and Git identities are written outside Git at install time:
 
-- `~/.ssh/config.d/<client>`: one file per client, loaded by `Include config.d/*`.
+- `~/.ssh/config.d/<client>.conf`: one file per client, loaded by `Include config.d/*.conf`. A backup copy (`<client>.conf.bak-...`) is not loaded.
 - `~/.config/git/clients.inc`: one `[includeIf "gitdir/i:~/Devel/<Client>/"]` block per client. Git ignores a missing file.
 
 SSH private keys stay in Proton Pass. The Proton Pass SSH agent gives them to SSH.
