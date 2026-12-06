@@ -1,20 +1,42 @@
 #!/usr/bin/env bash
-# Copy files or folders with a timestamp suffix (ISO 8601), next to the original.
-#   bak <path>...       bak ~/.zshrc -> ~/.zshrc.bak-20261204T142500
-#   bak -r <backup>     restore a backup; the current version gets a backup first
-#   bak -c <path>       move all backups of <path> to the Trash, after confirmation
+# Copy files or folders with a timestamp suffix (ISO 8601). Help: bak -h
 set -euo pipefail
 
 usage() {
-  echo "Usage: bak <path>... | bak -r <path>.bak-YYYYMMDDTHHMMSS | bak -c <path>" >&2
+  cat <<'EOF'
+Usage: bak <path>...
+       bak -r <backup>
+       bak -c <path>
+
+Copy files or folders next to the original, with a timestamp suffix.
+
+Options:
+  -r <backup>  Restore a backup. The current version gets a backup first.
+  -c <path>    Move all backups of <path> to the Trash, after confirmation.
+  -h, --help   Show this help.
+
+Examples:
+  bak ~/.zshrc                         # creates ~/.zshrc.bak-20261204T142500
+  bak -r ~/.zshrc.bak-20261204T142500  # restores it
+EOF
+}
+
+# Wrong command: show the help on stderr and fail.
+usage_error() {
+  usage >&2
   exit 1
 }
+
+if [[ ${1-} == -h || ${1-} == --help ]]; then
+  usage
+  exit 0
+fi
 
 stamp="$(date +%Y%m%dT%H%M%S)"
 suffix_re='\.bak-[0-9]{8}T[0-9]{6}$'
 
 if [[ ${1-} == -c ]]; then
-  (($# == 2)) || usage
+  (($# == 2)) || usage_error
   path="${2%/}"
   backups=()
   for f in "$path".bak-*; do
@@ -31,9 +53,9 @@ if [[ ${1-} == -c ]]; then
 fi
 
 if [[ ${1-} == -r ]]; then
-  (($# == 2)) || usage
+  (($# == 2)) || usage_error
   backup="${2%/}"
-  [[ $backup =~ ^(.+)$suffix_re ]] || usage
+  [[ $backup =~ ^(.+)$suffix_re ]] || usage_error
   original="${BASH_REMATCH[1]}"
   [[ -e $backup ]] || { echo "bak: $backup: not found" >&2; exit 1; }
   # Move the current version aside: no rm, and no copy into an existing folder.
@@ -47,8 +69,8 @@ if [[ ${1-} == -r ]]; then
   exit 0
 fi
 
-(($# > 0)) || usage
-[[ $1 != -* ]] || usage
+(($# > 0)) || usage_error
+[[ $1 != -* ]] || usage_error
 for path in "$@"; do
   path="${path%/}"
   cp -a -- "$path" "$path.bak-$stamp"
