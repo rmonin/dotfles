@@ -1,33 +1,30 @@
-set nocompatible  " Disable compatibility with vi which can cause unexpected issues.
+" Start from the recommended settings of Vim (:help defaults.vim).
+" The macOS vimrc turns them off with skip_defaults_vim.
+unlet! skip_defaults_vim
+source $VIMRUNTIME/defaults.vim
+" No mouse: the terminal keeps its normal text selection and copy.
+set mouse=
 
-" XDG Compatibility
-set runtimepath^=$XDG_CONFIG_HOME/vim
-set runtimepath+=$XDG_DATA_HOME/vim
-set runtimepath+=$XDG_CONFIG_HOME/vim/after
-set packpath^=$XDG_DATA_HOME/vim,$XDG_CONFIG_HOME/vim
-set packpath+=$XDG_CONFIG_HOME/vim/after,$XDG_DATA_HOME/vim/after
-let g:netrw_home = $XDG_DATA_HOME."/vim"
-set backupdir=$XDG_STATE_HOME/vim/backup
-set directory=$XDG_STATE_HOME/vim/swap
-set undodir=$XDG_STATE_HOME/vim/undo
-set viewdir=$XDG_STATE_HOME/vim/view
-set viminfofile=$XDG_STATE_HOME/vim/viminfo
-for s:dir in [&backupdir, &directory, &undodir, &viewdir, $XDG_DATA_HOME."/vim/spell"]
-  if !isdirectory(s:dir) | call mkdir(s:dir, "p", 0700) | endif
-endfor
+" State files in XDG_STATE_HOME, private to the user: swap files, undo
+" history, viminfo (command history, marks, registers) and the folder
+" history of netrw.
+let s:state = $XDG_STATE_HOME . '/vim'
+call mkdir(s:state . '/swap', 'p', 0700)
+call mkdir(s:state . '/undo', 'p', 0700)
+" "//": the name of a swap file holds the full path of the file.
+let &directory = s:state . '/swap//'
+let &viminfofile = s:state . '/viminfo'
+let g:netrw_home = s:state
+" Undo works after the file is closed. The old text stays on the disk.
+set undofile
+let &undodir = s:state . '/undo'
 
-" General
-filetype on       " Vim will be able to try to detect the type of file in use.
-set undolevels=1000
-set backspace=indent,eol,start
+" Long lines go past the edge of the screen.
+set nowrap
 
-" UX
-syntax on          " Turn syntax highlighting on.
-set nowrap         " Do not wrap lines. Allow long lines to extend as far as the line goes.
-set showbreak=+++  " Used to show line wrapped (useless when nowrap enabled)
-set expandtab      " Use space characters instead of tabs.
-set ruler
-
+" Indentation: 4 spaces. Vim adapts it to some languages (YAML: 2,
+" Makefile and Go: tabs).
+set expandtab
 set shiftwidth=4
-set softtabstop=2
-
+" The Tab key uses the value of shiftwidth.
+set softtabstop=-1
