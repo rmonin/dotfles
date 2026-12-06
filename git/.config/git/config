@@ -5,20 +5,16 @@
     email = contact@romain-monin.fr
 
 [alias]
-    cleanup = "!git branch --merged | grep -v '\\*\\|main\\|master\\|develop' | xargs -n 1 git branch -d"
-    current-branch = rev-parse --symbolic-full-name --abbrev-ref HEAD
+    # Delete the local branches merged into the current one.
+    cleanup = "!git branch --merged | grep -vE '^[*+]|^ *(main|master|develop)$' | xargs -n 1 git branch -d"
     digg = diff # Always misspel it...
     # Better log display: https://coderwall.com/p/euwpig/a-better-git-log
     lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
-    shove = "!f() { H=$(git current-branch) && git push -u origin $H; }; f"
-    st = status
+    st = status --short
 
 [branch]
-    autosetupmerge = always
-    autosetuprebase = always
-
-[core]
-    editor = vim
+    # Track a remote branch only when it has the same name.
+    autoSetupMerge = simple
 
 [fetch]
     prune = true
@@ -29,20 +25,12 @@
 [pull]
     rebase = true
 
+[push]
+    # The first push creates the branch on the remote and sets the upstream.
+    autoSetupRemote = true
+
 [rerere]
     enabled = 1
-
-[status]
-    short = true
-
-[url "https://github.com/"]
-    insteadOf = gh:
-
-[url "https://gist.github.com/"]
-    insteadOf = gist:
-
-[url "https://bitbucket.org/"]
-    insteadOf = bb:
 
 # Client identities: one [includeIf "gitdir/i:~/Devel/<Client>/"] block per
 # client. The file is written outside Git at install time, from Proton Pass.
