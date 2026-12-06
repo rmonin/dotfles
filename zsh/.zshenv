@@ -1,27 +1,30 @@
-# ~/.zshenv: read by every zsh (login, interactive and scripts).
-# Keep it small: environment variables only, no output.
+# ----------------------------------------------------------------------
+# Zsh Environment Configuration:
+# ----------------------------------------------------------------------
+# Executed every time Zsh starts to initialize environment variables and
+# basic settings.
+# No need to export zsh-only variables (ZDOTDIR) here, as .zshenv is
+# sourced for _every_ zsh (unless invoked with `zsh -f`). Export only
+# the variables that other programs read (LANG, SSH_AUTH_SOCK).
+# ----------------------------------------------------------------------
 
 # XDG base directories (https://specifications.freedesktop.org/basedir-spec/)
-export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
-export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-${HOME}/.cache}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-${HOME}/.local/state}"
 
-# The other zsh files are in ~/.config/zsh.
-export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
+# The other zsh files are in ~/.config/zsh. Not exported: each zsh,
+# a child zsh too, reads this file again and finds ZDOTDIR here.
+ZDOTDIR="${XDG_CONFIG_HOME}/zsh"
 
 # Turn off the session save of macOS Terminal (/etc/zshrc_Apple_Terminal).
-export SHELL_SESSIONS_DISABLE=1
+# zsh only: bash uses the file ~/.bash_sessions_disable instead.
+SHELL_SESSIONS_DISABLE=1
 
 export LANG='en_US.UTF-8'
-export EDITOR='vim'
-export VISUAL='vim'
+# Dates in English, day before month (07/12/2026).
+export LC_TIME='en_GB.UTF-8'
 
 # Proton Pass SSH agent (the pass-cli package starts it at login).
-export SSH_AUTH_SOCK="$HOME/.ssh/proton-pass-agent.sock"
-
-# Tools that do not follow XDG by default. A variable that no tool reads is harmless.
-export HOMEBREW_NO_ANALYTICS=1
-export HOMEBREW_NO_ENV_HINTS=1
-export LESSHISTFILE="$XDG_STATE_HOME/less/history"
-export VIMINIT='let $MYVIMRC="$XDG_CONFIG_HOME/vim/vimrc" | source $MYVIMRC'
+export SSH_AUTH_SOCK="${HOME}/.ssh/proton-pass-agent.sock"
