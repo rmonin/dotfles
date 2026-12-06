@@ -105,6 +105,12 @@ alias lr='ls -lrh'
 alias lra='ls -lrAh'
 alias lt='ls -lrth'    # by date, newest last
 alias lta='ls -lrtAh'  # same, with hidden files
+alias wtf='sudo dmesg | less'  # kernel messages
+
+# Global aliases (-g): replaced anywhere on the line (cd ..., ls ....).
+alias -g ...='../..'
+alias -g ....='../../..'
+alias -g .....='../../../..'
 
 # ldot: hidden files of a folder (default: here), names only.
 # A function, not an alias: the folder goes before ".*".
