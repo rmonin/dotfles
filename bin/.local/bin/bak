@@ -1,14 +1,54 @@
 #!/usr/bin/env bash
-# Copy files or folders with a timestamp suffix, next to the original.
-# Usage: bak <path>...   Example: bak ~/.zshrc -> ~/.zshrc.bak-20261204-142500
+# Copy files or folders with a timestamp suffix (ISO 8601), next to the original.
+#   bak <path>...       bak ~/.zshrc -> ~/.zshrc.bak-20261204T142500
+#   bak -r <backup>     restore a backup; the current version gets a backup first
+#   bak -c <path>       move all backups of <path> to the Trash, after confirmation
 set -euo pipefail
 
-if (($# == 0)); then
-  echo "Usage: bak <path>..." >&2
+usage() {
+  echo "Usage: bak <path>... | bak -r <path>.bak-YYYYMMDDTHHMMSS | bak -c <path>" >&2
   exit 1
+}
+
+stamp="$(date +%Y%m%dT%H%M%S)"
+suffix_re='\.bak-[0-9]{8}T[0-9]{6}$'
+
+if [[ ${1-} == -c ]]; then
+  (($# == 2)) || usage
+  path="${2%/}"
+  backups=()
+  for f in "$path".bak-*; do
+    [[ $f == -* ]] && f="./$f" # trash has no "--"
+    [[ -e $f && $f =~ $suffix_re ]] && backups+=("$f")
+  done
+  ((${#backups[@]} > 0)) || { echo "bak: no backup of $path"; exit 0; }
+  printf '  %s\n' "${backups[@]}"
+  read -r -p "Move ${#backups[@]} backups of $path to the Trash? [y/N] " answer
+  [[ $answer == [yY] ]] || { echo "Nothing changed."; exit 0; }
+  /usr/bin/trash "${backups[@]}"
+  echo "Moved to the Trash."
+  exit 0
 fi
 
-stamp="$(date +%Y%m%d-%H%M%S)"
+if [[ ${1-} == -r ]]; then
+  (($# == 2)) || usage
+  backup="${2%/}"
+  [[ $backup =~ ^(.+)$suffix_re ]] || usage
+  original="${BASH_REMATCH[1]}"
+  [[ -e $backup ]] || { echo "bak: $backup: not found" >&2; exit 1; }
+  # Move the current version aside: no rm, and no copy into an existing folder.
+  if [[ -e $original || -L $original ]]; then
+    [[ ! -e $original.bak-$stamp ]] || { echo "bak: $original.bak-$stamp exists, try again" >&2; exit 1; }
+    mv -- "$original" "$original.bak-$stamp"
+    echo "$original -> $original.bak-$stamp"
+  fi
+  cp -a -- "$backup" "$original"
+  echo "$backup -> $original"
+  exit 0
+fi
+
+(($# > 0)) || usage
+[[ $1 != -* ]] || usage
 for path in "$@"; do
   path="${path%/}"
   cp -a -- "$path" "$path.bak-$stamp"
