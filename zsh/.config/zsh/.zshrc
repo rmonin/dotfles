@@ -39,7 +39,8 @@ compinit -d "${XDG_CACHE_HOME}/zsh/zcompdump-${ZSH_VERSION}"
 
 # Prompt: "╭ [exit code] [jobs&] [(venv)] user@host dir ‹git branch›"
 # then "$" on a new line. Each [part] shows only when it applies.
-# dir: the last 3 folders, after "…/" when the path is longer.
+# dir: the full path up to 4 parts ("~" is one part), else "…/" and the
+# last 3 folders.
 # venv: shown here, not by the activate script (works with mise too).
 VIRTUAL_ENV_DISABLE_PROMPT=1
 # Prompt, git part: the branch is colored like a traffic light:
@@ -87,9 +88,12 @@ PROMPT+='%(?..%B%F{red}%?%f%b )'                         # exit code, if not 0
 PROMPT+='%(1j.%F{magenta}%j&%f .)'                       # jobs, if any
 PROMPT+='%F{cyan}${VIRTUAL_ENV:+(${VIRTUAL_ENV:t}) }%f'  # venv, if active
 PROMPT+='%F{green}%n@%m%f '                              # user@host
-PROMPT+='%F{blue}%(4~|…/%3~|%~)%f'                       # dir
+PROMPT+='%F{blue}%(5~|…/%3~|%~)%f'                       # dir
 PROMPT+='${vcs_info_msg_0_}'                             # git branch
 PROMPT+=$'\n%B%(!.#.$)%b '                               # line 2: # for root, else $
+
+# Colors: ls colors its output, only in a terminal (macOS ls).
+export CLICOLOR=1
 
 # Aliases: cp, mv and rm ask and list; ls shortcuts.
 alias cp='cp -iv'
