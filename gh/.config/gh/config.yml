@@ -1,0 +1,6 @@
+# Account: hosts.yml, not in this repository. Token: macOS keychain.
+version: 1
+# hosts.yml wins: on a new Mac, log in with "gh auth login -p ssh".
+git_protocol: ssh
+# No usage statistics to GitHub.
+telemetry: disabled
