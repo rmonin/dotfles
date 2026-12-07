@@ -120,6 +120,15 @@ ldot() {
     (( ${#files} == 0 )) || ls -ldh ${files} )
 }
 
+# ssh: in tmux, the window name shows the server: "ssh(web1)".
+# "ssh -G" reads the arguments and prints "host web1" first. No connection.
+if [[ -n ${TMUX} ]]; then
+  ssh() {
+    tmux set -p @server "${$(command ssh -G "$@" 2>/dev/null)[(w)2]}"
+    { command ssh "$@" } always { tmux set -pu @server }
+  }
+fi
+
 # bat: colored cat, less and man pages.
 if (( $+commands[bat] )); then
   alias cat='bat --style=plain --paging=never'
