@@ -137,12 +137,8 @@ if [[ -n ${TMUX} ]]; then
   }
 fi
 
-# bat: colored cat, less and man pages.
-if (( $+commands[bat] )); then
-  alias cat='bat --style=plain --paging=never'
-  alias less='bat --style=plain'
-  export MANPAGER="sh -c 'col -bx | bat -l man -p'"
-fi
+# man: colors with less. Bold is green (options), underline is cyan (arguments).
+export MANPAGER='less --use-color -Dd+g -Du+c'
 
 # Ansible: XDG folders, not ~/.ansible and ~/.ansible_async.
 export ANSIBLE_HOME="${XDG_DATA_HOME}/ansible"  # collections, roles, token
