@@ -7,6 +7,12 @@
 # One action: "&&" or "||" on one line. Several lines: "if".
 # ----------------------------------------------------------------------
 
+# tmux: each window of the Terminal of Apple joins the session "main" (-A:
+# created if missing). Not in VSCodium. First in this file: the rest is for
+# the shell inside tmux, or for this one after a detach (PREFIX + d).
+[[ -z ${TMUX} && ${TERM_PROGRAM} == Apple_Terminal ]] &&
+  (( $+commands[tmux] )) && tmux new -A -s main
+
 # Editor: for git commit, crontab -e and fc. Here: only a person at a
 # terminal needs it. Programs that read VISUAL fall back to EDITOR.
 export EDITOR='vim'
