@@ -144,5 +144,15 @@ if (( $+commands[bat] )); then
   export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 fi
 
+# Ansible: XDG folders, not ~/.ansible and ~/.ansible_async.
+export ANSIBLE_HOME="${XDG_DATA_HOME}/ansible"  # collections, roles, token
+export ANSIBLE_GALAXY_CACHE_DIR="${XDG_CACHE_HOME}/ansible/galaxy_cache"
+export ANSIBLE_LOCAL_TEMP="${XDG_CACHE_HOME}/ansible/tmp"
+export ANSIBLE_SSH_CONTROL_PATH_DIR="${XDG_CACHE_HOME}/ansible/cp"
+# Paths on the target: quoted, so that "~" is the home of the target. They win
+# over the ansible.cfg of a project (remote_tmp).
+export ANSIBLE_REMOTE_TEMP='~/.cache/ansible/tmp'
+export ANSIBLE_ASYNC_DIR='~/.cache/ansible/async'
+
 # mise: tool versions per project (mise.toml).
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
